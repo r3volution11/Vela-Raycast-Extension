@@ -1,12 +1,12 @@
-# Vela for Raycast
+# Vela IRC
 
-Search your IRC channels and private conversations in [Vela](https://velairc.app), see where you're mentioned and what's unread, send a message, and open Catch me up, without leaving Raycast.
+Search your IRC channels and private conversations in [Vela](https://velairc.app), see where you're mentioned and what's unread, send a message, and open Catch Me Up, without leaving Raycast.
 
 The extension talks to Vela through Vela's [AppleScript dictionary](https://velairc.app/guide/automation#applescript) and its [`vela://` links](https://velairc.app/guide/automation#links). It needs a version of Vela that has them (Vela 1.5 or later); with an older Vela, it says so.
 
 ## Install
 
-From the [Raycast Store](https://www.raycast.com/r3volution11/vela-irc), once it's published there: search for **Vela** in Raycast's Store command and install it. Or install it from Vela, in **Settings → Integrations**.
+From the [Raycast Store](https://www.raycast.com/r3volution11/vela-irc), once it's published there: search for **Vela IRC** in Raycast's Store command and install it. Or install it from Vela, in **Settings → Integrations**.
 
 Until it's in the Store, you can install it from its source, with Node.js 22.22 or later:
 
@@ -23,8 +23,8 @@ npm run dev   # imports it into Raycast; it stays after you stop this
 | --- | --- |
 | **Search Conversations** | Every channel and private conversation, in three sections: **Mentions** (most first), **Unread** (most first) and **All** (the rest, in Vela's sidebar order). Each row shows its network, the unread count, mentions as a red `@` tag, and whether it's muted or a channel you've left. Type to filter by name or network. |
 | **Send Message** | Pick a channel you're in or a private conversation (mentions and unread ones first) and send a message. |
-| **Catch Me Up** | Opens Catch me up in Vela for the unmuted conversation with the most unread messages, as Vela's own Catch Me Up does. If nothing is unread, it says you're all caught up. |
-| **Unread Conversations** (menu bar) | Off until you turn it on in Raycast's settings (Extensions → Vela). Shows your mentions in the menu bar, with the conversations that have something unread in its menu. It refreshes every 5 minutes and when you open the menu. |
+| **Catch Me Up** | Opens Catch Me Up in Vela for the unmuted conversation with the most unread messages, as Vela's own Catch Me Up does. If nothing is unread, it says you're all caught up. |
+| **Unread Conversations** (menu bar) | Off until you turn it on in Raycast's settings (Extensions → Vela IRC). Shows your mentions in the menu bar, with the conversations that have something unread in its menu. It refreshes every 5 minutes and when you open the menu. |
 
 None of them ever opens Vela by themselves: if Vela isn't running, they say so and offer to open it.
 
@@ -34,7 +34,7 @@ None of them ever opens Vela by themselves: if Vela isn't running, they say so a
 | --- | --- | --- |
 | Open in Vela | ↩ | Shows the conversation in Vela (a `vela://open?id=…` link). |
 | Write Message | ⌘↩ | A form to write and send a message to it. Not offered for channels you've left. |
-| Catch Me Up | ⌘U | Opens the conversation in Vela with its Catch me up card. |
+| Catch Me Up | ⌘U | Opens the conversation in Vela with its Catch Me Up card. |
 | Open Recap | ⌘⇧R | Opens a Recap of the conversation since your first unread message. |
 | Draft in Vela | ⌘⇧D | A form whose text goes into Vela's message box; you press Return in Vela to send it. |
 | Mark Read | ⌘⇧U | Marks the conversation read (shown only when something is unread). |
@@ -91,7 +91,7 @@ The extension has no analytics or tracking of any kind. Everything stays on your
 - **"This extension needs Vela 1.5 or later."** Your Vela is older than that. Get the latest from [velairc.app](https://velairc.app).
 - **"Vela is still starting."** Vela was just opened and is restoring your networks. Try again in a moment.
 - **"Not in the channel" or no Write Message.** You've left that channel: rejoin it in Vela. **Draft in Vela** still works.
-- **Catch Me Up says Apple Intelligence isn't available or is turned off.** Catch me up needs Apple Intelligence or one of your own AI models in Vela's **Settings → Intelligence**, and it must be turned on there.
+- **Catch Me Up says Apple Intelligence isn't available or is turned off.** Catch Me Up needs Apple Intelligence or one of your own AI models in Vela's **Settings → Intelligence**, and it must be turned on there.
 - **Counts look out of date.** Press ⌘R. The list shows what Raycast saw last time at once, then refreshes.
 - **The wrong Vela answers.** Check the **App** preference (Vela or Vela Dev).
 

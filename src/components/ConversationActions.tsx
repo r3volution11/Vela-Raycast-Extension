@@ -76,7 +76,7 @@ export function ConversationActions(props: ConversationActionsProps) {
           title="Catch Me Up"
           icon={Icon.Stars}
           shortcut={{ modifiers: ["cmd"], key: "u" }}
-          onAction={() => inVela(target, "Opening Catch me up…", "catchUp", () => catchUp(target, conversation.id))}
+          onAction={() => inVela(target, "Opening Catch Me Up…", "catchUp", () => catchUp(target, conversation.id))}
         />
         <Action
           title="Open Recap"

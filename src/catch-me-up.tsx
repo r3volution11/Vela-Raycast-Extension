@@ -1,5 +1,5 @@
 // Catch Me Up: Vela's `catch up` without a conversation, so Vela opens
-// Catch me up for the unmuted conversation with the most unread messages.
+// Catch Me Up for the unmuted conversation with the most unread messages.
 // Never launches Vela.
 
 import { closeMainWindow, showHUD } from "@raycast/api";

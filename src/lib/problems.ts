@@ -36,7 +36,7 @@ const FAILED: Record<ProblemContext, string> = {
   list: "Couldn't read your conversations",
   send: "Couldn't send",
   draft: "Couldn't put it in the message box",
-  catchUp: "Couldn't open Catch me up",
+  catchUp: "Couldn't open Catch Me Up",
   recap: "Couldn't open Recap",
   markRead: "Couldn't mark it read",
   markAllRead: "Couldn't mark everything read",

@@ -66,7 +66,7 @@ describe("problemFromError", () => {
       [1003, "You're not in #vela on Libera.Chat.", "Not in the channel"],
       [1004, "There's nothing to send.", "Nothing to send"],
       [1006, "You can't send messages to the Libera.Chat console.", "That's a network console"],
-      [1007, "Catch me up is turned off in Vela's settings.", "Turned off in Vela's settings"],
+      [1007, "Catch Me Up is turned off in Vela's settings.", "Turned off in Vela's settings"],
       [1008, "Apple Intelligence is turned off in System Settings.", "Apple Intelligence isn't available"],
       [1009, "“vela” isn't a channel name.", "Not a channel name"],
     ];
