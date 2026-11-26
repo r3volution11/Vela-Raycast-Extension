@@ -15,6 +15,7 @@ import { REQUIRED_SCRIPTING_VERSION } from "../lib/scripting-version.ts";
 import { encodeRequest, VELA_SCRIPT, type ScriptRequest } from "./script.ts";
 
 const BUNDLE_ID = "io.github.r3volution11.Vela";
+const DEV_BUNDLE_ID = "io.github.r3volution11.Vela.dev";
 
 interface FakeConversation {
   id: string;
@@ -38,6 +39,8 @@ interface FakeOptions {
   error?: { errorNumber: number; message: string };
   /** How many full reads come back inconsistent: their first column is one conversation short (one closing mid-read). */
   inconsistentReads?: number;
+  /** Vela Dev, which isn't running or installed unless this says so. */
+  dev?: { running?: boolean; installed?: boolean };
 }
 
 const COLUMN_COUNT = 8;
@@ -58,7 +61,19 @@ function plain(value: unknown): unknown {
 function fakeVela(conversations: FakeConversation[], options: FakeOptions = {}) {
   const calls: unknown[][] = [];
   const applications: string[] = [];
+  /** What the script asked macOS (not Vela): ["running" | "installed", bundle id]. */
+  const lookups: string[][] = [];
   let reads = 0;
+
+  function isRunning(id: string): boolean {
+    if (id === BUNDLE_ID) return options.running ?? true;
+    return id === DEV_BUNDLE_ID && options.dev?.running === true;
+  }
+
+  function isInstalled(id: string): boolean {
+    if (id === BUNDLE_ID) return options.installed ?? true;
+    return id === DEV_BUNDLE_ID && (options.dev?.installed ?? options.dev?.running) === true;
+  }
 
   function event<T>(record: unknown[], answer: () => T): T {
     calls.push(record);
@@ -104,15 +119,17 @@ function fakeVela(conversations: FakeConversation[], options: FakeOptions = {}) 
     ObjC: { import: () => undefined },
     $: {
       NSRunningApplication: {
-        runningApplicationsWithBundleIdentifier: (id: string) => ({
-          count: id === BUNDLE_ID && (options.running ?? true) ? 1 : 0,
-        }),
+        runningApplicationsWithBundleIdentifier: (id: string) => {
+          lookups.push(["running", id]);
+          return { count: isRunning(id) ? 1 : 0 };
+        },
       },
       NSWorkspace: {
         sharedWorkspace: {
-          URLForApplicationWithBundleIdentifier: (id: string) => ({
-            isNil: () => !(id === BUNDLE_ID && (options.installed ?? true)),
-          }),
+          URLForApplicationWithBundleIdentifier: (id: string) => {
+            lookups.push(["installed", id]);
+            return { isNil: () => !isInstalled(id) };
+          },
         },
       },
     },
@@ -126,6 +143,7 @@ function fakeVela(conversations: FakeConversation[], options: FakeOptions = {}) 
   return {
     calls,
     applications,
+    lookups,
     run(request: Omit<ScriptRequest, "bundleId"> & { bundleId?: string }) {
       const output = (context.run as (argv: string[]) => string)([encodeRequest({ bundleId: BUNDLE_ID, ...request })]);
       return { output, reply: JSON.parse(output) };
@@ -337,6 +355,94 @@ describe("scripting version", () => {
 
   test("the script needs the version the extension says it needs", () => {
     assert.match(VELA_SCRIPT, new RegExp(`var REQUIRED_SCRIPTING_VERSION = ${REQUIRED_SCRIPTING_VERSION};`));
+  });
+});
+
+describe("what it saw of Vela Dev", () => {
+  const ASK = { devBundleId: DEV_BUNDLE_ID };
+
+  test("comes with every answer, without an Apple event or an Application object for Vela Dev", () => {
+    const running = { dev: { running: true } };
+    assert.deepEqual(fakeVela([], running).run({ command: "markAllRead", ...ASK }).reply, {
+      ok: true,
+      count: 4,
+      dev: { running: true },
+    });
+    assert.deepEqual(fakeVela([], { ...running, running: false }).run({ command: "list", ...ASK }).reply, {
+      ok: false,
+      state: "notRunning",
+      dev: { running: true },
+    });
+    assert.deepEqual(fakeVela([], { ...running, scriptingVersion: null }).run({ command: "list", ...ASK }).reply, {
+      ok: false,
+      outdated: true,
+      scriptingVersion: null,
+      dev: { running: true },
+    });
+    const refused = fakeVela([], { ...running, error: { errorNumber: -1743, message: "Not authorized." } });
+    assert.deepEqual(refused.run({ command: "list", ...ASK }).reply, {
+      ok: false,
+      number: -1743,
+      message: "Not authorized.",
+      dev: { running: true },
+    });
+    assert.deepEqual(refused.applications, [BUNDLE_ID]);
+  });
+
+  test("looks whether it's installed only when asked, and only when it isn't running", () => {
+    const installed = fakeVela([], { dev: { installed: true } });
+    assert.deepEqual(installed.run({ command: "markAllRead", ...ASK }).reply.dev, { running: false });
+    assert.ok(!installed.lookups.some(([kind, id]) => kind === "installed" && id === DEV_BUNDLE_ID));
+
+    const asked = { ...ASK, checkDevInstalled: true };
+    assert.deepEqual(installed.run({ command: "markAllRead", ...asked }).reply.dev, {
+      running: false,
+      installed: true,
+    });
+    const deleted = fakeVela([], {});
+    assert.deepEqual(deleted.run({ command: "markAllRead", ...asked }).reply.dev, { running: false, installed: false });
+
+    const running = fakeVela([], { dev: { running: true } });
+    assert.deepEqual(running.run({ command: "markAllRead", ...asked }).reply.dev, { running: true });
+    assert.deepEqual(
+      running.lookups.filter(([, id]) => id === DEV_BUNDLE_ID),
+      [["running", DEV_BUNDLE_ID]],
+      "running is enough: no Launch Services lookup",
+    );
+  });
+
+  test("a request for Vela Dev answers from Vela Dev's own state, looked up once", () => {
+    const asked = { ...ASK, bundleId: DEV_BUNDLE_ID, checkDevInstalled: true };
+    const notRunning = fakeVela([], { dev: { installed: true } });
+    assert.deepEqual(notRunning.run({ command: "list", ...asked }).reply, {
+      ok: false,
+      state: "notRunning",
+      dev: { running: false, installed: true },
+    });
+    assert.deepEqual(notRunning.lookups, [
+      ["running", DEV_BUNDLE_ID],
+      ["installed", DEV_BUNDLE_ID],
+    ]);
+    assert.deepEqual(fakeVela([], {}).run({ command: "list", ...asked }).reply, {
+      ok: false,
+      state: "notInstalled",
+      dev: { running: false, installed: false },
+    });
+    const running = fakeVela([VELA_CHANNEL], { dev: { running: true } });
+    const { reply } = running.run({ command: "markAllRead", ...asked });
+    assert.deepEqual(reply, { ok: true, count: 4, dev: { running: true } });
+    assert.deepEqual(running.applications, [DEV_BUNDLE_ID]);
+  });
+
+  test("isn't there when the request doesn't ask", () => {
+    const vela = fakeVela([], { dev: { running: true } });
+    assert.ok(!("dev" in vela.run({ command: "markAllRead" }).reply));
+    assert.ok(!vela.lookups.some(([, id]) => id === DEV_BUNDLE_ID));
+  });
+
+  test("the extension reads it back", () => {
+    const { output } = fakeVela([], { running: false, dev: { running: true } }).run({ command: "list", ...ASK });
+    assert.deepEqual(parseReply(output), { ok: false, state: "notRunning", dev: { running: true } });
   });
 });
 

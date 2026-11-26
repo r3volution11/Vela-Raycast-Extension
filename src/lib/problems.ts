@@ -63,7 +63,7 @@ export function notInstalledProblem(appName: string): Problem {
   return {
     kind: "notInstalled",
     title: `${appName} isn't installed`,
-    message: `Get ${appName} from velairc.app, or choose the other app in the extension's preferences.`,
+    message: `Get ${appName} from velairc.app, then try again.`,
   };
 }
 

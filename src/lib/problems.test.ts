@@ -170,6 +170,28 @@ describe("parseReply", () => {
     assert.deepEqual(parseReply('{"ok":false,"number":null}'), { ok: false, number: null, message: "" });
   });
 
+  test("what the script saw of Vela Dev comes with any answer; anything malformed is left out", () => {
+    assert.deepEqual(parseReply('{"ok":true,"dev":{"running":true}}'), { ok: true, dev: { running: true } });
+    assert.deepEqual(parseReply('{"ok":false,"state":"notRunning","dev":{"running":false,"installed":false}}'), {
+      ok: false,
+      state: "notRunning",
+      dev: { running: false, installed: false },
+    });
+    assert.deepEqual(parseReply('{"ok":false,"number":-1743,"dev":{"running":false}}'), {
+      ok: false,
+      number: -1743,
+      message: "",
+      dev: { running: false },
+    });
+    for (const dev of ['"yes"', "null", "{}", '{"running":"true"}']) {
+      assert.deepEqual(parseReply(`{"ok":true,"dev":${dev}}`), { ok: true }, dev);
+    }
+    assert.deepEqual(parseReply('{"ok":true,"dev":{"running":false,"installed":"no"}}'), {
+      ok: true,
+      dev: { running: false },
+    });
+  });
+
   test("anything else is a failure saying the answer couldn't be read", () => {
     for (const output of ["", "true", "null", "{}", '{"ok":"yes"}', "Vela, OFTC"]) {
       const reply = parseReply(output);

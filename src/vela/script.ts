@@ -15,6 +15,10 @@
 //    {ok:true, …}, {ok:false, state:"notRunning"|"notInstalled"},
 //    {ok:false, outdated:true, scriptingVersion} or
 //    {ok:false, number, message}. src/lib/reply.ts reads it.
+// 5. Whatever the answer, adds what it saw of Vela Dev, when asked:
+//    dev:{running, installed?}, from macOS, with no Apple event. That's how
+//    the extension knows when to offer Vela Dev (src/lib/target.ts) without
+//    another osascript run.
 
 import { REQUIRED_SCRIPTING_VERSION } from "../lib/scripting-version.ts";
 
@@ -40,6 +44,10 @@ export interface ScriptRequest {
   text?: string;
   /** `send`: more than 3 lines. */
   allowMultipleLines?: boolean;
+  /** Vela Dev's bundle id: the reply then says whether it's running (`dev`). */
+  devBundleId?: string;
+  /** When Vela Dev isn't running, also say whether it's installed. The extension asks only once it has seen Vela Dev run. */
+  checkDevInstalled?: boolean;
 }
 
 /** The request as the script's one argument (osascript passes it to `run(argv)`). */
@@ -66,13 +74,25 @@ function run(argv) {
   } catch (e) {
     return JSON.stringify({ ok: false, number: null, message: "Raycast sent a request Vela couldn't read." });
   }
-  return JSON.stringify(handle(request));
+  // Never launch Vela: ask macOS whether it's running, which sends no Apple event.
+  var state = appState(request.bundleId);
+  var reply = state === "running" ? handle(request) : { ok: false, state: state };
+  if (request.devBundleId) reply.dev = devSighting(request, state);
+  return JSON.stringify(reply);
+}
+
+// Whether Vela Dev is running and, when asked, installed: no Apple event.
+// When the request is for Vela Dev, that's what appState already found.
+function devSighting(request, state) {
+  if (request.devBundleId === request.bundleId) {
+    return state === "running" ? { running: true } : { running: false, installed: state !== "notInstalled" };
+  }
+  if (isRunning(request.devBundleId)) return { running: true };
+  if (request.checkDevInstalled !== true) return { running: false };
+  return { running: false, installed: isInstalled(request.devBundleId) };
 }
 
 function handle(request) {
-  // Never launch Vela: ask macOS whether it's running, which sends no Apple event.
-  var state = appState(request.bundleId);
-  if (state !== "running") return { ok: false, state: state };
   try {
     var app = Application(request.bundleId);
     var version = scriptingVersion(app);
@@ -98,9 +118,17 @@ function scriptingVersion(app) {
 }
 
 function appState(bundleId) {
-  if ($.NSRunningApplication.runningApplicationsWithBundleIdentifier(bundleId).count > 0) return "running";
-  var url = $.NSWorkspace.sharedWorkspace.URLForApplicationWithBundleIdentifier(bundleId);
-  return url.isNil() ? "notInstalled" : "notRunning";
+  if (isRunning(bundleId)) return "running";
+  return isInstalled(bundleId) ? "notRunning" : "notInstalled";
+}
+
+function isRunning(bundleId) {
+  return $.NSRunningApplication.runningApplicationsWithBundleIdentifier(bundleId).count > 0;
+}
+
+// Whether Launch Services knows the app: one lookup by bundle id, no scan.
+function isInstalled(bundleId) {
+  return !$.NSWorkspace.sharedWorkspace.URLForApplicationWithBundleIdentifier(bundleId).isNil();
 }
 
 function failure(e) {

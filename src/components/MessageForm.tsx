@@ -4,7 +4,7 @@
 // list's Write Message and Draft in Vela actions push it for one conversation.
 
 import { Action, ActionPanel, closeMainWindow, Form, Icon, PopToRootType, showToast, Toast } from "@raycast/api";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   canSend,
   describeConversation,
@@ -21,6 +21,8 @@ import { showProblemToast } from "./problem";
 
 export interface MessageFormProps {
   target: VelaTarget;
+  /** Send Message's App field, once Vela Dev is available. */
+  appField?: ReactNode;
   /** Send or draft: which one ⌘↩ does. The other is ⌘⇧↩. */
   primary: "send" | "draft";
   /** One conversation to write to (the list's actions)… */
@@ -126,6 +128,7 @@ export function MessageForm(props: MessageFormProps) {
         </ActionPanel>
       }
     >
+      {props.appField}
       {fixed ? (
         <Form.Description title="To" text={describeConversation(fixed)} />
       ) : (

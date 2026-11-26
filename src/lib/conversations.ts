@@ -183,16 +183,16 @@ export function menuBarTitle(summary: UnreadSummary | undefined): string | undef
   return summary && summary.mentions > 0 ? String(summary.mentions) : undefined;
 }
 
-/** The menu bar's tooltip: "2 mentions · 5 unread conversations". */
-export function menuBarTooltip(summary: UnreadSummary | undefined): string {
-  if (!summary) return "Vela";
-  if (summary.mentions === 0 && summary.unreadConversations === 0) return "Vela: you're all caught up";
+/** The menu bar's tooltip: "Vela: 2 mentions · 5 unread conversations" (or "Vela Dev: …"). */
+export function menuBarTooltip(summary: UnreadSummary | undefined, appName = "Vela"): string {
+  if (!summary) return appName;
+  if (summary.mentions === 0 && summary.unreadConversations === 0) return `${appName}: you're all caught up`;
   const parts: string[] = [];
   if (summary.mentions > 0) parts.push(plural(summary.mentions, "mention", "mentions"));
   if (summary.unreadConversations > 0) {
     parts.push(plural(summary.unreadConversations, "unread conversation", "unread conversations"));
   }
-  return `Vela: ${parts.join(" · ")}`;
+  return `${appName}: ${parts.join(" · ")}`;
 }
 
 /** An accessory, described without Raycast's types; the view turns these into List.Item accessories. */

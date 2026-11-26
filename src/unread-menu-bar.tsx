@@ -2,12 +2,11 @@
 // as the menu bar's title, and the conversations with something unread in
 // its menu. Raycast runs it every 5 minutes (package.json's `interval`) and
 // when you open the menu. It reads Vela's counts once per run, and never
-// launches Vela.
+// launches Vela. It uses the Vela chosen in Search Conversations.
 
 import { Icon, launchCommand, LaunchType, MenuBarExtra, open, openCommandPreferences, showHUD } from "@raycast/api";
-import { useMemo } from "react";
 import { conversationIcon } from "./components/conversation-ui";
-import { useConversations } from "./hooks/useConversations";
+import { useVela } from "./hooks/useVela";
 import {
   isUnread,
   menuBarTitle,
@@ -18,14 +17,13 @@ import {
 } from "./lib/conversations";
 import { notInstalledProblem, notRunningProblem, type Problem, type ProblemContext } from "./lib/problems";
 import { appLink, AUTOMATION_SETTINGS_URL, openLink, VELA_WEBSITE_URL } from "./lib/target";
-import { catchUpBusiest, currentTarget, markAllRead, problemOf } from "./vela/bridge";
+import { catchUpBusiest, markAllRead, problemOf } from "./vela/bridge";
 
 /** How many conversations each section lists; the rest are a "more" item that opens Search Conversations. */
 const SECTION_LIMIT = 12;
 
 export default function UnreadMenuBar() {
-  const target = useMemo(currentTarget, []);
-  const { data, isLoading, error, revalidate } = useConversations(target);
+  const { target, data, isLoading, error, revalidate } = useVela();
 
   // After an error, show the error, not what was read before it.
   const conversations = !error && data?.status === "ok" ? data.conversations : undefined;
@@ -61,7 +59,7 @@ export default function UnreadMenuBar() {
     <MenuBarExtra
       icon={summary && summary.unreadConversations > 0 ? Icon.SpeechBubbleActive : Icon.SpeechBubble}
       title={menuBarTitle(summary)}
-      tooltip={problem ? `${target.name}: ${problem.title}` : menuBarTooltip(summary)}
+      tooltip={problem ? `${target.name}: ${problem.title}` : menuBarTooltip(summary, target.name)}
       isLoading={isLoading}
     >
       {problem && (

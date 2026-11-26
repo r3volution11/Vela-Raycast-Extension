@@ -6,5 +6,5 @@
 - **Send Message**: pick a channel you're in or a private conversation and send a message as plain text. More than 3 lines asks first.
 - **Catch Me Up**: open Catch Me Up in Vela for the unmuted conversation with the most unread messages.
 - **Unread Conversations**: an optional menu bar command (off by default) with your mentions and the conversations that have something unread, refreshed every 5 minutes.
-- An **App** preference to use Vela Dev, Vela's development build, instead of Vela.
+- For people working on Vela: once the extension has seen Vela Dev, Vela's development build, running, Search Conversations and Send Message can switch to it.
 - Needs Vela 1.5 or later, and says so with an older Vela.

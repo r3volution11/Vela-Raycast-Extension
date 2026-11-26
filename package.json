@@ -76,26 +76,6 @@
       ]
     }
   ],
-  "preferences": [
-    {
-      "name": "app",
-      "title": "App",
-      "description": "Which Vela to talk to. Vela Dev is the development build, for working on Vela itself.",
-      "type": "dropdown",
-      "required": false,
-      "default": "vela",
-      "data": [
-        {
-          "title": "Vela",
-          "value": "vela"
-        },
-        {
-          "title": "Vela Dev",
-          "value": "vela-dev"
-        }
-      ]
-    }
-  ],
   "dependencies": {
     "@raycast/api": "^2.14.0",
     "@raycast/utils": "^2.3.3"

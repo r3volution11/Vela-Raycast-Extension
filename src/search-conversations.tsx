@@ -1,15 +1,18 @@
 // Search Conversations: every channel and private conversation in Vela,
-// mentions first, then unread, then the rest in sidebar order.
+// mentions first, then unread, then the rest in sidebar order. Once Vela
+// Dev is available, a dropdown in the search bar switches between Vela and
+// Vela Dev, for every command.
 
 import { List, showToast, Toast } from "@raycast/api";
 import { useMemo, type ReactNode } from "react";
+import { AppDropdown } from "./components/app-picker";
 import { ConversationActions } from "./components/ConversationActions";
 import { conversationIconWithTooltip, listAccessories } from "./components/conversation-ui";
 import { ProblemEmptyView, showProblemToast } from "./components/problem";
-import { useConversations } from "./hooks/useConversations";
+import { useVela } from "./hooks/useVela";
 import { keywordsFor, markedRead, sectionConversations, type Conversation } from "./lib/conversations";
 import { notInstalledProblem, notRunningProblem } from "./lib/problems";
-import { currentTarget, markAllRead, markRead, problemOf, type ConversationsResult } from "./vela/bridge";
+import { markAllRead, markRead, problemOf, type ConversationsResult } from "./vela/bridge";
 
 /** Marks one conversation (or all of them) read in what's shown, while Vela does it. */
 function markLocally(id?: string) {
@@ -20,8 +23,7 @@ function markLocally(id?: string) {
 }
 
 export default function SearchConversations() {
-  const target = useMemo(currentTarget, []);
-  const { data, isLoading, error, revalidate, mutate } = useConversations(target);
+  const { target, devAvailable, choose, data, isLoading, error, revalidate, mutate } = useVela();
 
   const conversations = data?.status === "ok" ? data.conversations : undefined;
   const sections = useMemo(() => (conversations ? sectionConversations(conversations) : []), [conversations]);
@@ -91,7 +93,11 @@ export default function SearchConversations() {
   }
 
   return (
-    <List isLoading={isLoading} searchBarPlaceholder="Search channels, people and networks">
+    <List
+      isLoading={isLoading}
+      searchBarPlaceholder="Search channels, people and networks"
+      searchBarAccessory={devAvailable ? <AppDropdown value={target.choice} onChange={choose} /> : undefined}
+    >
       {content}
     </List>
   );

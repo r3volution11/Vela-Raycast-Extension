@@ -2,6 +2,7 @@
 // empty view, or a form's description.
 
 import { Action, ActionPanel, Form, Icon, Image, Keyboard, List, open, showToast, Toast } from "@raycast/api";
+import type { ReactNode } from "react";
 import type { Problem } from "../lib/problems";
 import { appLink, AUTOMATION_SETTINGS_URL, VELA_WEBSITE_URL, type VelaTarget } from "../lib/target";
 
@@ -85,11 +86,19 @@ export function ProblemEmptyView(props: { problem: Problem; target: VelaTarget; 
   );
 }
 
-/** A form that only says what's wrong, for commands whose view is a form. */
-export function ProblemForm(props: { problem: Problem; target: VelaTarget; onRetry: () => void }) {
+/** A form that only says what's wrong, for commands whose view is a form, below any fields it's given (Send Message's App). */
+export function ProblemForm(props: {
+  problem: Problem;
+  target: VelaTarget;
+  onRetry: () => void;
+  isLoading?: boolean;
+  children?: ReactNode;
+}) {
+  const { problem, target, onRetry, isLoading, children } = props;
   return (
-    <Form actions={<ProblemActions {...props} />}>
-      <Form.Description title={props.problem.title} text={props.problem.message} />
+    <Form isLoading={isLoading} actions={<ProblemActions problem={problem} target={target} onRetry={onRetry} />}>
+      {children}
+      <Form.Description title={problem.title} text={problem.message} />
     </Form>
   );
 }

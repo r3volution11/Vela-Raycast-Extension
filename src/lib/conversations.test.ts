@@ -227,6 +227,11 @@ test("menu bar title and tooltip", () => {
     menuBarTooltip({ mentions: 0, mentionConversations: 0, unreadConversations: 0 }),
     "Vela: you're all caught up",
   );
+  assert.equal(
+    menuBarTooltip({ mentions: 2, mentionConversations: 1, unreadConversations: 1 }, "Vela Dev"),
+    "Vela Dev: 2 mentions · 1 unread conversation",
+  );
+  assert.equal(menuBarTooltip(undefined, "Vela Dev"), "Vela Dev");
 });
 
 describe("accessoriesFor", () => {

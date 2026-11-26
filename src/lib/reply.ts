@@ -9,16 +9,22 @@ import {
   type Problem,
   type ProblemContext,
 } from "./problems.ts";
+import type { DevSighting } from "./target.ts";
 
 export type AppState = "notRunning" | "notInstalled";
 
-export type ScriptSuccess = { ok: true; columns?: unknown; count?: number; nothingUnread?: boolean };
+/** What any answer can also carry: what the script saw of Vela Dev, when the request asked. */
+type WithDev = { dev?: DevSighting };
 
-export type ScriptFailure =
+export type ScriptSuccess = { ok: true; columns?: unknown; count?: number; nothingUnread?: boolean } & WithDev;
+
+export type ScriptFailure = (
   | { ok: false; state: AppState }
   /** Vela has no `scripting version` (null), or a lower one than the extension needs. */
   | { ok: false; outdated: true; scriptingVersion: number | null }
-  | { ok: false; number: number | null; message: string };
+  | { ok: false; number: number | null; message: string }
+) &
+  WithDev;
 
 export type ScriptReply = ScriptSuccess | ScriptFailure;
 
@@ -34,29 +40,42 @@ export function parseReply(stdout: string): ScriptReply {
     return { ok: false, number: null, message: "Raycast couldn't read Vela's answer." };
   }
   const reply = value as Record<string, unknown>;
+  const sighting = devSighting(reply.dev);
+  const dev = sighting ? { dev: sighting } : {};
   if (reply.ok === true) {
     return {
       ok: true,
       ...(reply.columns !== undefined ? { columns: reply.columns } : {}),
       ...(typeof reply.count === "number" ? { count: reply.count } : {}),
       ...(reply.nothingUnread === true ? { nothingUnread: true } : {}),
+      ...dev,
     };
   }
   if (reply.state === "notRunning" || reply.state === "notInstalled") {
-    return { ok: false, state: reply.state };
+    return { ok: false, state: reply.state, ...dev };
   }
   if (reply.outdated === true) {
     return {
       ok: false,
       outdated: true,
       scriptingVersion: typeof reply.scriptingVersion === "number" ? reply.scriptingVersion : null,
+      ...dev,
     };
   }
   return {
     ok: false,
     number: typeof reply.number === "number" ? reply.number : null,
     message: typeof reply.message === "string" ? reply.message : "",
+    ...dev,
   };
+}
+
+/** The script's `dev`, if it's one: anything else is as if it saw nothing. */
+function devSighting(value: unknown): DevSighting | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const { running, installed } = value as Record<string, unknown>;
+  if (typeof running !== "boolean") return undefined;
+  return typeof installed === "boolean" ? { running, installed } : { running };
 }
 
 /** The problem a failed reply describes. */

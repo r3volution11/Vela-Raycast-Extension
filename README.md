@@ -54,15 +54,13 @@ If you clicked **Don't Allow**, the extension says so and offers **Open Automati
 
 **Open in Vela** and **Copy Link** use `vela://` links, which need no permission.
 
-## Preferences
+## Vela Dev
 
-| Preference | Default | What it does |
-| --- | --- | --- |
-| App | Vela | **Vela Dev** talks to Vela's development build (bundle id `io.github.r3volution11.Vela.dev`, `vela-dev://` links) instead, for working on Vela itself. Raycast keeps each one's conversations apart. |
+For people working on Vela: once the extension has seen Vela Dev, Vela's development build (bundle id `io.github.r3volution11.Vela.dev`, `vela-dev://` links), running, Search Conversations has a dropdown in its search bar to switch between Vela and Vela Dev, and Send Message an **App** field. Every command uses that choice, and Raycast keeps each one's conversations apart. If Vela Dev is deleted, the extension goes back to Vela. Without Vela Dev, there's nothing to choose and nothing to set.
 
 ## What the extension asks Vela
 
-Every command runs one small JavaScript for Automation script (`src/vela/script.ts`) with `osascript`. It first checks whether Vela is running without launching it, then asks for Vela's `scripting version`, then sends what's below. Reading your conversations takes one Apple event per property, however many conversations you have, and Vela answers from what it has open, never its database. Nothing polls: lists read once when they open, and the menu bar command every 5 minutes.
+Every command runs one small JavaScript for Automation script (`src/vela/script.ts`) with `osascript`. It first checks whether Vela is running without launching it, then asks for Vela's `scripting version`, then sends what's below. The same run asks macOS whether Vela Dev is running (and, once it has been seen, whether it's still installed), with no Apple event; the extension remembers that in Raycast's LocalStorage, with your choice of Vela or Vela Dev. Reading your conversations takes one Apple event per property, however many conversations you have, and Vela answers from what it has open, never its database. Nothing polls: lists read once when they open, and the menu bar command every 5 minutes.
 
 Vela raises its `scripting version` only for changes that could break extensions. A Vela without one (older than 1.5), or with a lower one than the extension needs (`REQUIRED_SCRIPTING_VERSION` in `src/lib/scripting-version.ts`, now 1), is asked nothing else, and the extension says “This extension needs Vela 1.5 or later”. `vela-terms.json` lists every term of Vela's dictionary the extension uses.
 
@@ -93,7 +91,7 @@ The extension has no analytics or tracking of any kind. Everything stays on your
 - **"Not in the channel" or no Write Message.** You've left that channel: rejoin it in Vela. **Draft in Vela** still works.
 - **Catch Me Up says Apple Intelligence isn't available or is turned off.** Catch Me Up needs Apple Intelligence or one of your own AI models in Vela's **Settings → Intelligence**, and it must be turned on there.
 - **Counts look out of date.** Press ⌘R. The list shows what Raycast saw last time at once, then refreshes.
-- **The wrong Vela answers.** Check the **App** preference (Vela or Vela Dev).
+- **The wrong Vela answers.** If you have Vela Dev, check the dropdown in Search Conversations' search bar.
 
 ## Development
 
@@ -116,7 +114,7 @@ npm run check-vela-terms   # the terms the extension uses, against Vela's dictio
 - `vela-terms.json`: every term of Vela's AppleScript dictionary the script uses. `scripts/check-vela-terms.mjs` checks them against Vela's dictionary; the same script is in [vela-alfred-workflow](https://github.com/r3volution11/vela-alfred-workflow).
 - `.github/workflows/`: CI, and the nightly check against Vela's dictionary.
 
-The tests never talk to Vela. To try the extension against a real Vela, use Vela Dev (the **App** preference) and `npm run dev`.
+The tests never talk to Vela. To try the extension against a real Vela, run Vela Dev, then `npm run dev`, and choose Vela Dev in Search Conversations' search bar.
 
 ### Testing
 

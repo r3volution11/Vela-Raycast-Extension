@@ -5,22 +5,13 @@
 // problem, "This extension needs Vela 1.5 or later", which the views show as
 // a toast or an empty view with a link to Vela's website.
 
-import { getPreferenceValues } from "@raycast/api";
 import { runAppleScript } from "@raycast/utils";
 import { conversationsFromColumns, type Conversation } from "../lib/conversations";
 import { parseOsascriptError, problemFromError, type Problem, type ProblemContext } from "../lib/problems";
 import { parseReply, problemFromFailure, type ScriptReply, type ScriptSuccess } from "../lib/reply";
-import { targetFor, type VelaTarget } from "../lib/target";
+import { VELA_DEV, type VelaTarget } from "../lib/target";
+import { knownMemory, noteDevSighting } from "./memory";
 import { encodeRequest, VELA_SCRIPT, type ScriptCommand, type ScriptRequest } from "./script";
-
-interface ExtensionPreferences {
-  app?: string;
-}
-
-/** The Vela the extension's "App" preference picks. */
-export function currentTarget(): VelaTarget {
-  return targetFor(getPreferenceValues<ExtensionPreferences>().app);
-}
 
 /** A problem talking to Vela, with what to say about it. */
 export class VelaError extends Error {
@@ -63,8 +54,22 @@ const CONTEXT: Record<ScriptCommand, ProblemContext> = {
   markAllRead: "markAllRead",
 };
 
-async function run(target: VelaTarget, request: Omit<ScriptRequest, "bundleId">): Promise<ScriptReply> {
-  return runAppleScript<ScriptReply>(VELA_SCRIPT, [encodeRequest({ ...request, bundleId: target.bundleId })], {
+type VelaRequest = Omit<ScriptRequest, "bundleId" | "devBundleId" | "checkDevInstalled">;
+
+/**
+ * Runs the script once. Every run also asks what macOS knows of Vela Dev
+ * (no Apple event, no other launch) and remembers it, so the extension can
+ * offer Vela Dev once it's installed and has run (src/lib/target.ts).
+ */
+async function run(target: VelaTarget, request: VelaRequest): Promise<ScriptReply> {
+  const full: ScriptRequest = {
+    ...request,
+    bundleId: target.bundleId,
+    devBundleId: VELA_DEV.bundleId,
+    // Whether it's still installed matters only once it has been seen.
+    checkDevInstalled: knownMemory()?.devSeen ?? true,
+  };
+  const reply = await runAppleScript<ScriptReply>(VELA_SCRIPT, [encodeRequest(full)], {
     language: "JavaScript",
     timeout: TIMEOUT_MS[request.command],
     parseOutput: ({ stdout, stderr, exitCode, timedOut }) => {
@@ -74,10 +79,12 @@ async function run(target: VelaTarget, request: Omit<ScriptRequest, "bundleId">)
       return parseReply(stdout);
     },
   });
+  await noteDevSighting(reply.dev);
+  return reply;
 }
 
 /** Runs a command, throwing a ``VelaError`` if Vela isn't running or refuses. */
-async function perform(target: VelaTarget, request: Omit<ScriptRequest, "bundleId">): Promise<ScriptSuccess> {
+async function perform(target: VelaTarget, request: VelaRequest): Promise<ScriptSuccess> {
   const reply = await run(target, request);
   if (!reply.ok) throw new VelaError(problemFromFailure(reply, target.name, CONTEXT[request.command]));
   return reply;
