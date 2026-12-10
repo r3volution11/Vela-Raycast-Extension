@@ -80,18 +80,19 @@ When there's a Vela.sdef on your Mac, one more test checks every term in `vela-t
 
 What's left before `npm run publish`:
 
-1. **Screenshots.** Take 3 to 6 with Raycast's **Capture Window** command, which makes them the 2000 × 1250 PNGs the Store needs:
-   1. Quit Vela, then start it with demo data, so no real networks or nicks show: `open -a Vela --args --demo`.
-   2. Run `npm run dev`. Capture Window works on extensions in development mode and leaves out the development badge.
-   3. In Raycast's settings, give **Capture Window** a hotkey, pick one wallpaper, and keep Raycast in the same appearance (light or dark) for every shot.
-   4. For each view, open it, press the hotkey and tick **Save to Metadata**. They land in `metadata/` as `vela-irc-1.png`, `vela-irc-2.png` and so on.
-   5. Suggested views: Search Conversations with its Mentions, Unread and All sections; the action panel (⌘K) on a conversation; Write Message with a few lines typed and **Send all N lines** showing; Send Message with its conversation dropdown open.
-   6. **No menu bar screenshots:** the Store's checks reject them, so leave Unread Conversations out.
-   7. Check that the icon looks right with Raycast in dark mode.
+1. **Screenshots.** Up to 6, at least 3 recommended, taken with Raycast's **Capture Window** command, which makes the 2000 × 1250 PNGs the Store needs. They're optional for the pull request, but the Store page looks empty without them. Raycast's checks on the pull request reject a set that doesn't look like Capture Window made it: one wallpaper and one appearance (light or dark) for every shot, the window centered with the same margin all round, no development icon in the bottom bar, no menu bar shots, and nothing but PNGs. There's no other way to make them: they have to be the real Raycast window.
+   1. Quit Vela, then start it with demo data, so no real networks or nicks show: `open -a Vela --args --demo`. Quit Vela Dev if it's running.
+   2. In Raycast's settings, give **Capture Window** (in the Raycast extension) a hotkey, choose a **Custom Wallpaper** in its settings so the background doesn't depend on your desktop, and keep Raycast in one appearance for every shot.
+   3. Run `npm run dev`, on a Retina display (a non-Retina one makes the wrong size). Capture Window works on extensions in development mode and leaves out the development badge.
+   4. If Search Conversations has a **Vela / Vela Dev** dropdown in its search bar (it does once the extension has seen Vela Dev running), people who use Vela never see that: with Vela Dev quit, run **Clear Local Storage & Cache** from the action panel's debug actions, then reopen the command. The dropdown, and Send Message's **App** field, are gone until the extension sees Vela Dev running again.
+   5. For each view, open it, press the hotkey and tick **Save to Metadata**. They land in `metadata/`, numbered.
+   6. Suggested views: Search Conversations with its Mentions, Unread and All sections; the action panel (⌘K) on a conversation with a mention; Write Message with a few lines typed and **Send all N lines** showing; Send Message with its conversation dropdown open. Keep the action panel's debug actions out of the shot.
+   7. Leave Unread Conversations (a menu bar command) and Catch Me Up (it shows Vela, not Raycast) out.
+   8. Check that the icon looks right with Raycast in dark mode.
 2. **CHANGELOG.** A first submission has one entry, `## [Initial Version] - {PR_MERGE_DATE}`; Raycast fills in the date.
-3. **Check.** `npm run lint`, `npm test` and `npm run build` pass; `CI=true npx ray lint` also checks `package-lock.json`.
-4. **Publish.** Commit, then run `npm run publish` in a terminal. It asks you to sign in with GitHub, forks [raycast/extensions](https://github.com/raycast/extensions) into your account (as `raycast-extensions`) if you haven't yet, copies this folder in as `extensions/vela-irc` and opens a draft pull request; running it again adds to the same pull request.
-5. **On the pull request,** fill in the template with a short screencast, say that Vela is free at [velairc.app](https://velairc.app) and that `open -a Vela --args --demo` lets a reviewer try it without an IRC account, and mark it **Ready for review**. Raycast's team reviews it before it's in the Store.
+3. **Check.** `npm view @raycast/api version` is the version in `package.json` (the Store asks for the latest); `npm run lint`, `npm test` and `npm run build` pass; `CI=true npx ray lint` also checks `package-lock.json`. `ray lint` warns that the **Catch Me Up** command title should be "Catch Me up": it's the name of Vela's feature, and a warning doesn't fail.
+4. **Publish.** Commit, then run `npm run publish` in a terminal. It asks you to sign in with GitHub, forks [raycast/extensions](https://github.com/raycast/extensions) into your account (as `raycast-extensions`) if you haven't yet, copies this folder in as `extensions/vela-irc` (without `.git`, `.github` and `node_modules`; `dist` is ignored there) and opens a draft pull request; running it again adds to the same pull request.
+5. **On the pull request,** fill in the template: tick its checklist, add a short screencast, say that Vela is free at [velairc.app](https://velairc.app), that `open -a Vela --args --demo` lets a reviewer try it without an IRC account, and that "Catch Me Up" is spelled as Vela spells its feature. Then mark it **Ready for review**. Raycast's team reviews it before it's in the Store.
 
 The extension is MIT-licensed, as the Raycast Store requires. Vela itself is licensed under the MPL-2.0; the extension contains none of Vela's code, only the names of its AppleScript terms and its bundle ids.
 
