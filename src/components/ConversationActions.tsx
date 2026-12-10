@@ -73,6 +73,7 @@ export function ConversationActions(props: ConversationActionsProps) {
       </ActionPanel.Section>
       <ActionPanel.Section>
         <Action
+          // eslint-disable-next-line @raycast/prefer-title-case -- Vela's feature is "Catch Me Up": "Up" is part of the phrasal verb, so Apple's style capitalizes it
           title="Catch Me Up"
           icon={Icon.Stars}
           shortcut={{ modifiers: ["cmd"], key: "u" }}
