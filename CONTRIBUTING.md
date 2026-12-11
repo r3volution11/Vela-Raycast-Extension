@@ -1,6 +1,6 @@
 # Contributing to Vela IRC
 
-How the extension works, and how to develop, test, submit and release it. What it does for people who use it is in the [README](README.md).
+How the extension works, and how to develop, test, submit and release it. What it does for people who use it is in the [README](README.md). The short list of rules that always apply, for coding agents and for people, is in [AGENTS.md](https://github.com/r3volution11/vela-raycast-extension/blob/main/AGENTS.md).
 
 ## Installing From Source
 
@@ -90,8 +90,8 @@ What's left before `npm run publish`:
    7. Leave Unread Conversations (a menu bar command) and Catch Me Up (it shows Vela, not Raycast) out.
    8. Check that the icon looks right with Raycast in dark mode.
 2. **CHANGELOG.** A first submission has one entry, `## [Initial Version] - {PR_MERGE_DATE}`; Raycast fills in the date.
-3. **Check.** `npm view @raycast/api version` is the version in `package.json` (the Store asks for the latest); `npm run lint`, `npm test` and `npm run build` pass; `CI=true npx ray lint` also checks `package-lock.json`. `ray lint` warns that the **Catch Me Up** command title should be "Catch Me up": it's the name of Vela's feature, and a warning doesn't fail.
-4. **Publish.** Commit, then run `npm run publish` in a terminal. It asks you to sign in with GitHub, forks [raycast/extensions](https://github.com/raycast/extensions) into your account (as `raycast-extensions`) if you haven't yet, copies this folder in as `extensions/vela-irc` (without `.git`, `.github` and `node_modules`; `dist` is ignored there) and opens a draft pull request; running it again adds to the same pull request.
+3. **Check.** `npm view @raycast/api version` is the version in `package.json` (the Store asks for the latest); `npm run lint`, `npm test` and `npm run build` pass; `CI=true npx ray lint` also checks `package-lock.json`. `ray lint` warns that the **Catch Me Up** command title should be "Catch Me up": it's the name of Vela's feature, and a warning doesn't fail. `scripts/publish.sh --check` shows what publish will copy, and publishes nothing.
+4. **Publish.** Commit, then run `npm run publish` in a terminal. It runs `scripts/publish.sh`, which runs Raycast's publish from a temporary clone of your last commit without `AGENTS.md`: Raycast's review bot asks extensions not to ship files for coding agents, so it stays in this repository. Publish asks you to sign in with GitHub, forks [raycast/extensions](https://github.com/raycast/extensions) into your account (as `raycast-extensions`) if you haven't yet, copies the clone in as `extensions/vela-irc` (without `.git`, `.github` and `node_modules`) and opens a draft pull request; running it again adds to the same pull request. The script then brings publish's tag back here and deletes the clone.
 5. **On the pull request,** fill in the template: tick its checklist, add a short screencast, say that Vela is free at [velairc.app](https://velairc.app), that `open -a Vela --args --demo` lets a reviewer try it without an IRC account, and that "Catch Me Up" is spelled as Vela spells its feature. Then mark it **Ready for review**. Raycast's team reviews it before it's in the Store.
 
 The extension is MIT-licensed, as the Raycast Store requires. Vela itself is licensed under the MPL-2.0; the extension contains none of Vela's code, only the names of its AppleScript terms and its bundle ids.
@@ -103,7 +103,7 @@ The Raycast Store builds the extension from [raycast/extensions](https://github.
 1. Add what changed to the top of `CHANGELOG.md`, under a `## [What Changed] - {PR_MERGE_DATE}` heading (Raycast fills in the date), and commit.
 2. Check that `npm run lint`, `npm test` and `npm run build` pass (CI runs them too).
 3. If a Raycast reviewer pushed changes to an earlier pull request, run `npx @raycast/api@latest pull-contributions` first, so you don't undo them.
-4. Run `npm run publish`. It copies this folder to `extensions/vela-irc` in your fork of raycast/extensions and opens the pull request, or adds to an open one. Raycast's team reviews it, and once it's merged, Raycast updates the installed extensions.
+4. Run `npm run publish`. It copies your last commit, without `AGENTS.md`, to `extensions/vela-irc` in your fork of raycast/extensions and opens the pull request, or adds to an open one. Raycast's team reviews it, and once it's merged, Raycast updates the installed extensions.
 
 ## Working Across Vela and This Extension
 
