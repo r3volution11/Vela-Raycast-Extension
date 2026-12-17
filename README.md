@@ -4,7 +4,7 @@ Search your IRC channels and private conversations in [Vela](https://velairc.app
 
 ## Requirements
 
-- **Vela 1.5 or later.** Vela is a native IRC client for macOS, free from [velairc.app](https://velairc.app). With an older Vela, the extension says which one it needs.
+- **Vela 1.5 or later, on your Mac.** Vela is a free IRC app for Mac, iPhone and iPad, from the [Mac App Store](https://apps.apple.com/app/id6844703471) or [velairc.app](https://velairc.app). With an older Vela, the extension says which one it needs.
 - **Permission to control Vela, once.** The first time the extension asks Vela for something, macOS asks: "“Raycast” wants access to control “Vela”." Click **Allow**.
 
 If you clicked **Don't Allow**, the extension says so and offers **Open Automation Settings**: turn on **Vela** under **Raycast** in **System Settings → Privacy & Security → Automation**. **Open in Vela** and **Copy Link** use `vela://` links, which need no permission.
@@ -51,13 +51,13 @@ To show your conversations at once, Raycast keeps the last list it read on your 
 - **"Vela isn't running."** Open Vela (the empty view and the toast have **Open Vela**), then reopen the command or press ⌘R.
 - **"Raycast isn't allowed to control Vela."** Turn on **Vela** under **Raycast** in **System Settings → Privacy & Security → Automation**, as in [Requirements](#requirements).
 - **"Vela didn't answer in time."** macOS may be waiting for you to answer its permission prompt: click **Allow**, then try again.
-- **"This extension needs Vela 1.5 or later."** Your Vela is older than that. Get the latest from [velairc.app](https://velairc.app).
+- **"This extension needs Vela 1.5 or later."** Your Vela is older than that. Update it from the Mac App Store, or get the latest from [velairc.app](https://velairc.app).
 - **"Vela is still starting."** Vela was just opened and is restoring your networks. Try again in a moment.
 - **"Not in the channel" or no Write Message.** You've left that channel: rejoin it in Vela. **Draft in Vela** still works.
 - **Catch Me Up says Apple Intelligence isn't available or is turned off.** Catch Me Up needs Apple Intelligence or one of your own AI models in Vela's **Settings → Intelligence**, and it must be turned on there.
 - **Counts look out of date.** Press ⌘R. The list shows what Raycast saw last time at once, then refreshes.
 
-Working on Vela itself? See [CONTRIBUTING.md](https://github.com/r3volution11/vela-raycast-extension/blob/main/CONTRIBUTING.md), including how the extension switches to Vela Dev.
+The source code is on [GitHub](https://github.com/r3volution11/vela-raycast-extension).
 
 ## License
 
