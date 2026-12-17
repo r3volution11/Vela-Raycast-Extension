@@ -1,7 +1,7 @@
 // What went wrong, in words for a toast or an empty view: Vela's AppleScript
 // error numbers (velairc.app/guide/automation#errors), the macOS ones a
 // script can hit, and the extension's own. No Raycast imports here, so
-// `npm test` can run this with plain Node.
+// the tests can run this with plain Node.
 
 import { REQUIRED_VELA } from "./scripting-version.ts";
 

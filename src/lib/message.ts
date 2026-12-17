@@ -1,6 +1,6 @@
 // What Vela accepts from `send message` and `draft message`, checked before
 // asking it, so the form can say what's wrong in its own words. No Raycast
-// imports here, so `npm test` can run this with plain Node.
+// imports here, so the tests can run this with plain Node.
 
 /** `send message` needs `allowing multiple lines` for more lines than this, as the message box asks first. */
 export const LINE_CONFIRMATION_THRESHOLD = 3;

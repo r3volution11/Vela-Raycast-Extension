@@ -3,7 +3,7 @@
 // that could break extensions, and Vela 1.5 is the first to have one. Every
 // script run reads it before anything else (src/vela/script.ts); a Vela
 // without one, or with a lower one, gets a problem saying which Vela the
-// extension needs. No Raycast imports here, so `npm test` can run this with
+// extension needs. No Raycast imports here, so the tests can run this with
 // plain Node.
 
 /** The `scripting version` this extension needs. Raise it with REQUIRED_VELA. */

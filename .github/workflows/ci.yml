@@ -44,7 +44,7 @@ jobs:
 
       # Never talks to Vela; also compiles the script with osacompile.
       - name: Test
-        run: npm test
+        run: scripts/test.sh
 
       # Type-checks too, tests included.
       - name: Build

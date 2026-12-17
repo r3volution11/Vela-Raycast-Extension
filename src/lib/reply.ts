@@ -1,5 +1,5 @@
 // The JSON the extension's scripts print (src/vela/script.ts), read back. No
-// Raycast imports here, so `npm test` can run this with plain Node.
+// Raycast imports here, so the tests can run this with plain Node.
 
 import {
   notInstalledProblem,

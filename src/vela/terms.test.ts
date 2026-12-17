@@ -36,7 +36,7 @@ interface Checker {
   checkTerms(manifest: unknown, dictionary: unknown): { term: string; found: boolean; note: string }[];
 }
 
-// `npm test` runs in the extension's folder.
+// The tests run in the extension's folder (scripts/test.sh).
 const root = process.cwd();
 const checkerPath: string = join(root, "scripts", "check-vela-terms.mjs");
 

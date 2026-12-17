@@ -1,5 +1,5 @@
 // Which Vela the extension talks to, and the links it opens. No Raycast
-// imports here, so `npm test` can run this with plain Node.
+// imports here, so the tests can run this with plain Node.
 //
 // It's Vela, unless you've chosen Vela Dev, Vela's development build, and
 // Vela Dev is available: installed, and seen running by the extension at

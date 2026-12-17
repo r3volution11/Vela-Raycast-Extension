@@ -1,6 +1,6 @@
 // The one JavaScript for Automation (JXA) script the extension runs with
 // osascript, and the requests it takes. It's here, apart from Raycast, so
-// `npm test` can run it in Node against a stand-in for Vela.
+// the tests can run it in Node against a stand-in for Vela.
 //
 // What it does, in order:
 // 1. Checks that Vela is running without launching it (NSRunningApplication,

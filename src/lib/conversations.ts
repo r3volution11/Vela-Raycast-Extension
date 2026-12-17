@@ -1,6 +1,6 @@
 // Conversations as Vela's AppleScript dictionary reports them, and how the
 // extension sorts, groups and describes them. No Raycast imports here, so
-// `npm test` can run this with plain Node.
+// the tests can run this with plain Node.
 
 export type ConversationKind = "channel" | "private";
 

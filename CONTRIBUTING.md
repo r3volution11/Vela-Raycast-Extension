@@ -18,11 +18,11 @@ npm run dev   # imports it into Raycast; it stays after you stop this
 ```sh
 npm install
 npm run dev                # ray develop: opens the extension in Raycast
-npm test                   # unit tests, with Node's own test runner
+scripts/test.sh            # unit tests, with Node's own test runner
 npm run lint               # ray lint: manifest, icons, ESLint, Prettier
 npm run build              # ray build: a distribution build into dist/
 npx tsc --noEmit           # type-check, tests included
-npm run check-vela-terms   # the terms the extension uses, against Vela's dictionary
+node scripts/check-vela-terms.mjs   # the terms the extension uses, against Vela's dictionary
 ```
 
 - `src/lib/`: everything that isn't Raycast (sorting and sections, accessories, line counting, error messages, links, reading the script's answers, the scripting version it needs, which Vela to talk to), tested by `src/lib/*.test.ts`. Imports between these files name their `.ts` extension so Node can run them directly.
@@ -70,7 +70,7 @@ Vela raises its `scripting version` only for changes that could break extensions
 
 ## Testing
 
-`npm test` runs the extension's tests and those of `scripts/check-vela-terms.mjs`. They make no sound and never talk to Vela.
+`scripts/test.sh` runs the extension's tests and those of `scripts/check-vela-terms.mjs`. They make no sound and never talk to Vela. They're not `npm test`: the Store's copy of the extension leaves the tests out (see [Store Submission](#store-submission)), and `package.json` is the same in both, so it names no script that needs them.
 
 `src/vela/terms.test.ts` keeps `vela-terms.json` honest: it reads the script for the terms it uses (`app.sendMessage(…, { to: … })`, `app.conversations.unreadCount()`, the `COLUMNS` it reads, and so on) and fails if one isn't in `vela-terms.json`, or if `vela-terms.json` lists one the extension no longer mentions. That's a heuristic, not a parser: it only sees terms used on a variable named `app`, and the comments in `termsInJXA` (in `scripts/check-vela-terms.mjs`) list what it misses. Add a term to `vela-terms.json` by hand when you use it some other way.
 
@@ -90,8 +90,8 @@ What's left before `npm run publish`:
    7. Leave Unread Conversations (a menu bar command) and Catch Me Up (it shows Vela, not Raycast) out.
    8. Check that the icon looks right with Raycast in dark mode.
 2. **CHANGELOG.** A first submission has one entry, `## [Initial Version] - {PR_MERGE_DATE}`; Raycast fills in the date.
-3. **Check.** `npm view @raycast/api version` is the version in `package.json` (the Store asks for the latest); `npm run lint`, `npm test` and `npm run build` pass; `CI=true npx ray lint` also checks `package-lock.json`. `ray lint` warns that the **Catch Me Up** command title should be "Catch Me up": it's the name of Vela's feature, and a warning doesn't fail. `scripts/publish.sh --check` shows what publish will copy, and publishes nothing.
-4. **Publish.** Commit, then run `npm run publish` in a terminal. It runs `scripts/publish.sh`, which runs Raycast's publish from a temporary clone of your last commit without `AGENTS.md`: Raycast's review bot asks extensions not to ship files for coding agents, so it stays in this repository. Publish asks you to sign in with GitHub, forks [raycast/extensions](https://github.com/raycast/extensions) into your account (as `raycast-extensions`) if you haven't yet, copies the clone in as `extensions/vela-irc` (without `.git`, `.github` and `node_modules`) and opens a draft pull request; running it again adds to the same pull request. The script then brings publish's tag back here and deletes the clone.
+3. **Check.** `npm view @raycast/api version` is the version in `package.json` (the Store asks for the latest); `npm run lint`, `scripts/test.sh` and `npm run build` pass; `CI=true npx ray lint` also checks `package-lock.json`. `ray lint` warns that the **Catch Me Up** command title should be "Catch Me up": it's the name of Vela's feature, and a warning doesn't fail. `scripts/publish.sh --check` shows what publish will copy, and publishes nothing.
+4. **Publish.** Commit, then run `npm run publish` in a terminal. It runs `scripts/publish.sh`, which runs Raycast's publish from a temporary clone of your last commit without the files only this repository needs: `AGENTS.md`, `CONTRIBUTING.md`, `LICENSE`, `vela-terms.json`, the tests, and the scripts only they use (`LEAVE_OUT` in the script). Raycast's review bot asks new extensions to ship only what people who install them use, and raycast/extensions' own MIT license covers every extension, so they stay in this repository. Publish asks you to sign in with GitHub, forks [raycast/extensions](https://github.com/raycast/extensions) into your account (as `raycast-extensions`) if you haven't yet, copies the clone in as `extensions/vela-irc` (without `.git`, `.github` and `node_modules`) and opens a draft pull request; running it again adds to the same pull request. The script then brings publish's tag back here and deletes the clone.
 5. **On the pull request,** fill in the template: tick its checklist, add a short screencast, say that Vela is free at [velairc.app](https://velairc.app), that `open -a Vela --args --demo` lets a reviewer try it without an IRC account, and that "Catch Me Up" is spelled as Vela spells its feature. Then mark it **Ready for review**. Raycast's team reviews it before it's in the Store.
 
 The extension is MIT-licensed, as the Raycast Store requires. Vela itself is licensed under the MPL-2.0; the extension contains none of Vela's code, only the names of its AppleScript terms and its bundle ids.
@@ -101,9 +101,9 @@ The extension is MIT-licensed, as the Raycast Store requires. Vela itself is lic
 The Raycast Store builds the extension from [raycast/extensions](https://github.com/raycast/extensions), so a release is a pull request there:
 
 1. Add what changed to the top of `CHANGELOG.md`, under a `## [What Changed] - {PR_MERGE_DATE}` heading (Raycast fills in the date), and commit.
-2. Check that `npm run lint`, `npm test` and `npm run build` pass (CI runs them too).
+2. Check that `npm run lint`, `scripts/test.sh` and `npm run build` pass (CI runs them too).
 3. If a Raycast reviewer pushed changes to an earlier pull request, run `npx @raycast/api@latest pull-contributions` first, so you don't undo them.
-4. Run `npm run publish`. It copies your last commit, without `AGENTS.md`, to `extensions/vela-irc` in your fork of raycast/extensions and opens the pull request, or adds to an open one. Raycast's team reviews it, and once it's merged, Raycast updates the installed extensions.
+4. Run `npm run publish`. It copies your last commit, without the files only this repository needs, to `extensions/vela-irc` in your fork of raycast/extensions and opens the pull request, or adds to an open one. Raycast's team reviews it, and once it's merged, Raycast updates the installed extensions.
 
 ## Working Across Vela and This Extension
 
@@ -112,5 +112,5 @@ The extension talks to Vela only through Vela's AppleScript dictionary ([`Vela/V
 - **Change Vela's dictionary first.** A term has to be in Vela before the extension can use it.
 - **Adding a term is safe**: nothing uses it yet. Use it here once a Vela that has it is released, and say which Vela the extension then needs (`REQUIRED_VELA` in `src/lib/scripting-version.ts`).
 - **Removing or renaming a term breaks released extensions.** Do it only after this extension and the Alfred workflow no longer use it (it's out of their `vela-terms.json`, and they're released), and raise Vela's `scripting version` in the same change. An extension that needs the new dictionary raises `REQUIRED_SCRIPTING_VERSION` to match, so an older Vela says which Vela it needs instead of failing.
-- **Use the same branch name in both repositories** for a change on both sides. Locally, check out that branch in Vela beside this repository: the tests and `npm run check-vela-terms` use its Vela.sdef. On GitHub, the dictionary check on a push here uses Vela's branch of the same name when there is one, instead of `next`.
+- **Use the same branch name in both repositories** for a change on both sides. Locally, check out that branch in Vela beside this repository: the tests and `node scripts/check-vela-terms.mjs` use its Vela.sdef. On GitHub, the dictionary check on a push here uses Vela's branch of the same name when there is one, instead of `next`.
 - **The dictionary check** (`.github/workflows/vela-terms.yml`, **Vela's dictionary** in the Actions tab) runs on every push and every night. It checks `vela-terms.json` against Vela.sdef on Vela's `next`, which must pass, and on `main`, which only reports (`--soft`), since the released Vela can predate terms the extension already uses. So when a change to Vela's dictionary would break the extension, the check here fails within a day. When a scheduled run fails, GitHub emails whoever last changed its schedule. GitHub turns scheduled runs off after 60 days without commits; turn it back on in the Actions tab.
